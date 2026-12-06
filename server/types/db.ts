@@ -136,6 +136,27 @@ export interface StoredSaleItem {
   subtotal: number
 }
 
+export interface StoredShopSettings {
+  vat_enabled: boolean
+  vat_rate: number
+  discount_enabled: boolean
+  max_discount_pct: number
+  updated_at: string
+}
+
+export interface StoredPromotion {
+  id: number
+  code: string
+  name: string
+  type: 'percent' | 'fixed'
+  value: number
+  min_order_amount: number
+  start_date: string
+  end_date: string
+  is_active: boolean
+  created_at: string
+}
+
 export interface StoredSale {
   id: number
   invoice_no: string
@@ -143,6 +164,11 @@ export interface StoredSale {
   user_id: number
   subtotal: number
   discount: number
+  promotion_id?: number | null
+  promotion_name?: string
+  promotion_discount?: number
+  vat_rate?: number
+  vat_amount?: number
   total_amount: number
   total_lak: number
   total_thb: number
@@ -185,7 +211,10 @@ export interface AppDatabase {
     sales: number
     sale_items: number
     stock_movements: number
+    promotions?: number
   }
+  settings?: StoredShopSettings
+  promotions?: StoredPromotion[]
   users: StoredUser[]
   categories: StoredCategory[]
   units: StoredUnit[]

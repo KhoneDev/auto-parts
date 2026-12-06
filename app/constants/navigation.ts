@@ -48,6 +48,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
   {
     label: 'ບັນຊີ & ລະບົບ',
     items: [
+      { label: 'ສ່ວນຫຼຸດ, VAT & ໂປຣໂມຊັ່ນ', to: '/promotions', icon: 'i-lucide-percent', roles: ['admin'] },
       { label: 'ລາຍງານກຳໄລ-ສະຕັອກ', to: '/reports', icon: 'i-lucide-bar-chart-3', roles: ['admin'] },
       { label: 'ພະນັກງານ & ສິດທິ', to: '/users', icon: 'i-lucide-shield-check', roles: ['admin'] }
     ]

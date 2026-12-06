@@ -4,6 +4,7 @@ export default defineEventHandler(async (event) => {
     customer_id?: number | null
     price_mode?: 'retail' | 'wholesale'
     discount?: number
+    promotion_id?: number | null
     redeem_points?: number
     paid_amount?: number
     payment_method?: 'cash' | 'transfer' | 'credit'
@@ -101,14 +102,46 @@ export default defineEventHandler(async (event) => {
     customer.loyalty_points = Math.max(0, (customer.loyalty_points || 0) - redeemUsed)
   }
 
-  const billDiscount = Math.max(0, Number(body.discount || 0)) + redeemUsed
-  const totalAmount = Math.max(0, subtotal - billDiscount)
+  // Promotion calculation
+  const settings = db.settings || { vat_enabled: false, vat_rate: 10, discount_enabled: true, max_discount_pct: 20, updated_at: now }
+  let promotionId: number | null = null
+  let promotionName = ''
+  let promotionDiscount = 0
+  if (body.promotion_id) {
+    const today = now.slice(0, 10)
+    const promo = (db.promotions || []).find(p =>
+      p.id === Number(body.promotion_id)
+      && p.is_active
+      && (!p.start_date || today >= p.start_date)
+      && (!p.end_date || today <= p.end_date)
+    )
+    if (promo && subtotal >= promo.min_order_amount) {
+      promotionId = promo.id
+      promotionName = `${promo.code} - ${promo.name}`
+      promotionDiscount = promo.type === 'percent'
+        ? Math.round((subtotal * promo.value) / 100)
+        : Math.min(promo.value, subtotal)
+    }
+  }
 
-  // Adjust LAK total by bill discount if LAK items exist
+  const manualDiscount = settings.discount_enabled ? Math.max(0, Number(body.discount || 0)) : 0
+  const billDiscount = manualDiscount + promotionDiscount + redeemUsed
+  const afterDiscount = Math.max(0, subtotal - billDiscount)
+
+  // VAT calculation
+  const vatRate = settings.vat_enabled ? Number(settings.vat_rate || 0) : 0
+  const vatAmount = vatRate > 0 ? Math.round((afterDiscount * vatRate) / 100) : 0
+  const totalAmount = afterDiscount + vatAmount
+
+  // Adjust LAK / THB totals by discount & VAT
   if (totalLak > 0 && billDiscount > 0) {
     totalLak = Math.max(0, totalLak - billDiscount)
   } else if (totalThb > 0 && billDiscount > 0) {
     totalThb = Math.max(0, totalThb - billDiscount)
+  }
+  if (vatAmount > 0) {
+    if (totalLak > 0) totalLak += vatAmount
+    else if (totalThb > 0) totalThb += vatAmount
   }
 
   let saleCurrency: 'LAK' | 'THB' | 'MIXED' = 'LAK'
@@ -146,6 +179,11 @@ export default defineEventHandler(async (event) => {
     user_id: claims.user_id,
     subtotal,
     discount: billDiscount,
+    promotion_id: promotionId,
+    promotion_name: promotionName,
+    promotion_discount: promotionDiscount,
+    vat_rate: vatRate,
+    vat_amount: vatAmount,
     total_amount: totalAmount,
     total_lak: totalLak,
     total_thb: totalThb,

@@ -9,6 +9,10 @@ const categories = ref<Category[]>([])
 const units = ref<Unit[]>([])
 const brands = ref<Brand[]>([])
 
+const editingCatId = ref<number | null>(null)
+const editingUnitId = ref<number | null>(null)
+const editingBrandId = ref<number | null>(null)
+
 const catForm = reactive({ name: '', description: '' })
 const unitForm = reactive({ name: '' })
 const brandForm = reactive({ name: '', country: '' })
@@ -48,14 +52,31 @@ const loadAll = async () => {
   brands.value = bRes.data || []
 }
 
-const addCategory = async () => {
+// Categories
+const startEditCategory = (c: Category) => {
+  editingCatId.value = c.id
+  catForm.name = c.name
+  catForm.description = c.description || ''
+}
+
+const cancelEditCategory = () => {
+  editingCatId.value = null
+  Object.assign(catForm, { name: '', description: '' })
+}
+
+const saveCategory = async () => {
   try {
-    await request('/categories', { method: 'POST', body: catForm })
-    toast.add({ title: 'ເພີ່ມໝວດໝູ່ສຳເລັດ', color: 'success' })
-    Object.assign(catForm, { name: '', description: '' })
+    if (editingCatId.value) {
+      await request(`/categories/${editingCatId.value}`, { method: 'PUT', body: catForm })
+      toast.add({ title: 'ແກ້ໄຂໝວດໝູ່ສຳເລັດ', color: 'success' })
+    } else {
+      await request('/categories', { method: 'POST', body: catForm })
+      toast.add({ title: 'ເພີ່ມໝວດໝູ່ສຳເລັດ', color: 'success' })
+    }
+    cancelEditCategory()
     await loadAll()
   } catch (err: unknown) {
-    const msg = (err as { data?: { error?: string } })?.data?.error || 'ບໍ່ສາມາດເພີ່ມໄດ້'
+    const msg = (err as { data?: { error?: string } })?.data?.error || 'ບໍ່ສາມາດບັນທຶກໄດ້'
     toast.add({ title: msg, color: 'error' })
   }
 }
@@ -63,19 +84,36 @@ const addCategory = async () => {
 const deleteCategory = (c: Category) => {
   askDelete(`ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບໝວດໝູ່ "${c.name}"?`, async () => {
     await request(`/categories/${c.id}`, { method: 'DELETE' })
+    if (editingCatId.value === c.id) cancelEditCategory()
     toast.add({ title: 'ລຶບໝວດໝູ່ແລ້ວ', color: 'success' })
     await loadAll()
   })
 }
 
-const addUnit = async () => {
+// Units
+const startEditUnit = (u: Unit) => {
+  editingUnitId.value = u.id
+  unitForm.name = u.name
+}
+
+const cancelEditUnit = () => {
+  editingUnitId.value = null
+  unitForm.name = ''
+}
+
+const saveUnit = async () => {
   try {
-    await request('/units', { method: 'POST', body: unitForm })
-    toast.add({ title: 'ເພີ່ມຫົວໜ່ວຍສຳເລັດ', color: 'success' })
-    unitForm.name = ''
+    if (editingUnitId.value) {
+      await request(`/units/${editingUnitId.value}`, { method: 'PUT', body: unitForm })
+      toast.add({ title: 'ແກ້ໄຂຫົວໜ່ວຍສຳເລັດ', color: 'success' })
+    } else {
+      await request('/units', { method: 'POST', body: unitForm })
+      toast.add({ title: 'ເພີ່ມຫົວໜ່ວຍສຳເລັດ', color: 'success' })
+    }
+    cancelEditUnit()
     await loadAll()
   } catch (err: unknown) {
-    const msg = (err as { data?: { error?: string } })?.data?.error || 'ບໍ່ສາມາດເພີ່ມໄດ້'
+    const msg = (err as { data?: { error?: string } })?.data?.error || 'ບໍ່ສາມາດບັນທຶກໄດ້'
     toast.add({ title: msg, color: 'error' })
   }
 }
@@ -83,19 +121,37 @@ const addUnit = async () => {
 const deleteUnit = (u: Unit) => {
   askDelete(`ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບຫົວໜ່ວຍ "${u.name}"?`, async () => {
     await request(`/units/${u.id}`, { method: 'DELETE' })
+    if (editingUnitId.value === u.id) cancelEditUnit()
     toast.add({ title: 'ລຶບຫົວໜ່ວຍແລ້ວ', color: 'success' })
     await loadAll()
   })
 }
 
-const addBrand = async () => {
+// Brands
+const startEditBrand = (b: Brand) => {
+  editingBrandId.value = b.id
+  brandForm.name = b.name
+  brandForm.country = b.country || ''
+}
+
+const cancelEditBrand = () => {
+  editingBrandId.value = null
+  Object.assign(brandForm, { name: '', country: '' })
+}
+
+const saveBrand = async () => {
   try {
-    await request('/brands', { method: 'POST', body: brandForm })
-    toast.add({ title: 'ເພີ່ມຍີ່ຫໍ້ອາໄຫຼ່ສຳເລັດ', color: 'success' })
-    Object.assign(brandForm, { name: '', country: '' })
+    if (editingBrandId.value) {
+      await request(`/brands/${editingBrandId.value}`, { method: 'PUT', body: brandForm })
+      toast.add({ title: 'ແກ້ໄຂຍີ່ຫໍ້ອາໄຫຼ່ສຳເລັດ', color: 'success' })
+    } else {
+      await request('/brands', { method: 'POST', body: brandForm })
+      toast.add({ title: 'ເພີ່ມຍີ່ຫໍ້ອາໄຫຼ່ສຳເລັດ', color: 'success' })
+    }
+    cancelEditBrand()
     await loadAll()
   } catch (err: unknown) {
-    const msg = (err as { data?: { error?: string } })?.data?.error || 'ບໍ່ສາມາດເພີ່ມໄດ້'
+    const msg = (err as { data?: { error?: string } })?.data?.error || 'ບໍ່ສາມາດບັນທຶກໄດ້'
     toast.add({ title: msg, color: 'error' })
   }
 }
@@ -103,6 +159,7 @@ const addBrand = async () => {
 const deleteBrand = (b: Brand) => {
   askDelete(`ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບຍີ່ຫໍ້ "${b.name}"?`, async () => {
     await request(`/brands/${b.id}`, { method: 'DELETE' })
+    if (editingBrandId.value === b.id) cancelEditBrand()
     toast.add({ title: 'ລຶບຍີ່ຫໍ້ແລ້ວ', color: 'success' })
     await loadAll()
   })
@@ -150,24 +207,44 @@ onMounted(loadAll)
     <div v-if="activeTab === 'categories'" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <UCard>
         <template #header>
-          <h3 class="font-semibold">
-            ເພີ່ມໝວດໝູ່ໃໝ່
-          </h3>
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">
+              {{ editingCatId ? 'ແກ້ໄຂໝວດໝູ່' : 'ເພີ່ມໝວດໝູ່ໃໝ່' }}
+            </h3>
+            <UButton
+              v-if="editingCatId"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              label="ຍົກເລີກ"
+              @click="cancelEditCategory"
+            />
+          </div>
         </template>
-        <form class="space-y-3" @submit.prevent="addCategory">
+        <form class="space-y-3" @submit.prevent="saveCategory">
           <UFormField label="ຊື່ໝວດໝູ່" required>
             <UInput v-model="catForm.name" placeholder="ເຊັ່ນ: ລະບົບແອ, ຕົວຖັງ & ໄຟໜ້າ" class="w-full" required />
           </UFormField>
           <UFormField label="ຄຳອະທິບາຍ">
             <UInput v-model="catForm.description" placeholder="ລາຍລະອຽດເພີ່ມເຕີມ..." class="w-full" />
           </UFormField>
-          <UButton type="submit" block icon="i-lucide-plus" label="ບັນທຶກໝວດໝູ່" />
+          <UButton
+            type="submit"
+            block
+            :icon="editingCatId ? 'i-lucide-check' : 'i-lucide-plus'"
+            :label="editingCatId ? 'ບັນທຶກການແກ້ໄຂ' : 'ບັນທຶກໝວດໝູ່'"
+          />
         </form>
       </UCard>
 
       <UCard class="lg:col-span-2">
         <div class="divide-y divide-default text-sm">
-          <div v-for="c in categories" :key="c.id" class="py-3 flex items-center justify-between gap-3">
+          <div
+            v-for="c in categories"
+            :key="c.id"
+            class="py-3 flex items-center justify-between gap-3"
+            :class="editingCatId === c.id ? 'bg-primary/5 -mx-3 px-3 rounded-lg' : ''"
+          >
             <div>
               <p class="font-semibold text-highlighted">
                 {{ c.name }}
@@ -176,7 +253,10 @@ onMounted(loadAll)
                 {{ c.description || '-' }}
               </p>
             </div>
-            <UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" @click="deleteCategory(c)" />
+            <div class="flex items-center gap-1">
+              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-pencil" @click="startEditCategory(c)" />
+              <UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" @click="deleteCategory(c)" />
+            </div>
           </div>
         </div>
       </UCard>
@@ -186,15 +266,30 @@ onMounted(loadAll)
     <div v-if="activeTab === 'units'" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <UCard>
         <template #header>
-          <h3 class="font-semibold">
-            ເພີ່ມຫົວໜ່ວຍໃໝ່
-          </h3>
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">
+              {{ editingUnitId ? 'ແກ້ໄຂຫົວໜ່ວຍ' : 'ເພີ່ມຫົວໜ່ວຍໃໝ່' }}
+            </h3>
+            <UButton
+              v-if="editingUnitId"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              label="ຍົກເລີກ"
+              @click="cancelEditUnit"
+            />
+          </div>
         </template>
-        <form class="space-y-3" @submit.prevent="addUnit">
+        <form class="space-y-3" @submit.prevent="saveUnit">
           <UFormField label="ຊື່ຫົວໜ່ວຍ" required>
             <UInput v-model="unitForm.name" placeholder="ເຊັ່ນ: ອັນ, ຊຸດ, ຄູ່, ແກລອນ, ກ່ອງ, ລິດ" class="w-full" required />
           </UFormField>
-          <UButton type="submit" block icon="i-lucide-plus" label="ບັນທຶກຫົວໜ່ວຍ" />
+          <UButton
+            type="submit"
+            block
+            :icon="editingUnitId ? 'i-lucide-check' : 'i-lucide-plus'"
+            :label="editingUnitId ? 'ບັນທຶກການແກ້ໄຂ' : 'ບັນທຶກຫົວໜ່ວຍ'"
+          />
         </form>
       </UCard>
 
@@ -203,9 +298,11 @@ onMounted(loadAll)
           <div
             v-for="u in units"
             :key="u.id"
-            class="flex items-center gap-2 px-3 py-2 rounded-lg border border-default bg-elevated text-sm"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm"
+            :class="editingUnitId === u.id ? 'border-primary bg-primary/10' : 'border-default bg-elevated'"
           >
-            <span class="font-medium text-highlighted">{{ u.name }}</span>
+            <span class="font-medium text-highlighted mr-1">{{ u.name }}</span>
+            <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-pencil" @click="startEditUnit(u)" />
             <UButton size="xs" color="error" variant="ghost" icon="i-lucide-x" @click="deleteUnit(u)" />
           </div>
         </div>
@@ -216,24 +313,44 @@ onMounted(loadAll)
     <div v-if="activeTab === 'brands'" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <UCard>
         <template #header>
-          <h3 class="font-semibold">
-            ເພີ່ມຍີ່ຫໍ້ອາໄຫຼ່ໃໝ່
-          </h3>
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">
+              {{ editingBrandId ? 'ແກ້ໄຂຍີ່ຫໍ້ອາໄຫຼ່' : 'ເພີ່ມຍີ່ຫໍ້ອາໄຫຼ່ໃໝ່' }}
+            </h3>
+            <UButton
+              v-if="editingBrandId"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              label="ຍົກເລີກ"
+              @click="cancelEditBrand"
+            />
+          </div>
         </template>
-        <form class="space-y-3" @submit.prevent="addBrand">
+        <form class="space-y-3" @submit.prevent="saveBrand">
           <UFormField label="ຊື່ຍີ່ຫໍ້" required>
             <UInput v-model="brandForm.name" placeholder="ເຊັ່ນ: Bosch, NGK, Aisin" class="w-full" required />
           </UFormField>
           <UFormField label="ປະເທດ">
             <UInput v-model="brandForm.country" placeholder="Japan / Germany / Thailand" class="w-full" />
           </UFormField>
-          <UButton type="submit" block icon="i-lucide-plus" label="ບັນທຶກຍີ່ຫໍ້" />
+          <UButton
+            type="submit"
+            block
+            :icon="editingBrandId ? 'i-lucide-check' : 'i-lucide-plus'"
+            :label="editingBrandId ? 'ບັນທຶກການແກ້ໄຂ' : 'ບັນທຶກຍີ່ຫໍ້'"
+          />
         </form>
       </UCard>
 
       <UCard class="lg:col-span-2">
         <div class="divide-y divide-default text-sm">
-          <div v-for="b in brands" :key="b.id" class="py-3 flex items-center justify-between gap-3">
+          <div
+            v-for="b in brands"
+            :key="b.id"
+            class="py-3 flex items-center justify-between gap-3"
+            :class="editingBrandId === b.id ? 'bg-primary/5 -mx-3 px-3 rounded-lg' : ''"
+          >
             <div>
               <p class="font-semibold text-highlighted">
                 {{ b.name }}
@@ -242,7 +359,10 @@ onMounted(loadAll)
                 {{ b.country || '-' }}
               </p>
             </div>
-            <UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" @click="deleteBrand(b)" />
+            <div class="flex items-center gap-1">
+              <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-pencil" @click="startEditBrand(b)" />
+              <UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" @click="deleteBrand(b)" />
+            </div>
           </div>
         </div>
       </UCard>

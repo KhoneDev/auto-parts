@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Category, Customer, Part, Sale, Vehicle } from '~/types'
+import type { Category, Customer, Part, Promotion, Sale, ShopSettings, Vehicle } from '~/types'
 
 const { request } = useApi()
 const { formatLAK, formatTHB, formatMoney, formatDateTime, resolveImageUrl } = useCurrency()
@@ -9,6 +9,14 @@ const parts = ref<Part[]>([])
 const categories = ref<Category[]>([])
 const customers = ref<Customer[]>([])
 const vehicles = ref<Vehicle[]>([])
+const activePromotions = ref<Promotion[]>([])
+const shopSettings = ref<ShopSettings>({
+  vat_enabled: false,
+  vat_rate: 10,
+  discount_enabled: true,
+  max_discount_pct: 20
+})
+const selectedPromotionId = ref<number | null>(null)
 const search = ref('')
 const selectedCategory = ref('all')
 const selectedVehicle = ref('all')
@@ -97,14 +105,38 @@ const subtotalLAK = computed(() =>
 const subtotalTHB = computed(() =>
   thbCartItems.value.reduce((sum, item) => sum + item.qty * item.unit_price, 0)
 )
-const totalLAK = computed(() => Math.max(0, subtotalLAK.value - Number(billDiscount.value || 0)))
+const selectedPromotion = computed(() =>
+  activePromotions.value.find(p => p.id === selectedPromotionId.value) || null
+)
+
+const promotionDiscount = computed(() => {
+  const promo = selectedPromotion.value
+  if (!promo) return 0
+  if (subtotalLAK.value < promo.min_order_amount) return 0
+  return promo.type === 'percent'
+    ? Math.round((subtotalLAK.value * promo.value) / 100)
+    : Math.min(promo.value, subtotalLAK.value)
+})
+
+const effectiveManualDiscount = computed(() =>
+  shopSettings.value.discount_enabled ? Number(billDiscount.value || 0) : 0
+)
+
+const totalDiscountLAK = computed(() => effectiveManualDiscount.value + promotionDiscount.value)
+const lakAfterDiscount = computed(() => Math.max(0, subtotalLAK.value - totalDiscountLAK.value))
+const vatAmountLAK = computed(() =>
+  shopSettings.value.vat_enabled && shopSettings.value.vat_rate > 0
+    ? Math.round((lakAfterDiscount.value * shopSettings.value.vat_rate) / 100)
+    : 0
+)
+const totalLAK = computed(() => lakAfterDiscount.value + vatAmountLAK.value)
 const totalTHB = computed(() => subtotalTHB.value)
 
 const subtotal = computed(() =>
   subtotalLAK.value + subtotalTHB.value * (Number(exchangeRate.value) || 650)
 )
 const totalAmount = computed(() =>
-  Math.max(0, subtotal.value - Number(billDiscount.value || 0))
+  Math.max(0, subtotal.value - totalDiscountLAK.value) + vatAmountLAK.value
 )
 const totalAmountTHB = computed(() => {
   const rate = Number(exchangeRate.value) || 650
@@ -174,7 +206,8 @@ const checkout = async () => {
       body: {
         customer_id: selectedCustomerId.value,
         price_mode: priceMode.value,
-        discount: Number(billDiscount.value || 0),
+        discount: effectiveManualDiscount.value,
+        promotion_id: selectedPromotionId.value,
         redeem_points: Number(redeemPoints.value || 0),
         paid_amount: paymentMethod.value === 'credit' ? Number(paidAmount.value || 0) : totalAmount.value,
         payment_method: paymentMethod.value,
@@ -193,6 +226,7 @@ const checkout = async () => {
     showReceiptModal.value = true
     cart.value = []
     billDiscount.value = 0
+    selectedPromotionId.value = null
     redeemPoints.value = 0
     paidAmount.value = 0
     toast.add({ title: `ອອກບິນ ${res.data.invoice_no} ສຳເລັດ`, color: 'success' })
@@ -210,16 +244,20 @@ const printReceipt = () => {
 }
 
 const loadData = async () => {
-  const [pRes, catRes, cRes, vRes] = await Promise.all([
+  const [pRes, catRes, cRes, vRes, sRes, prRes] = await Promise.all([
     request<{ data: Part[] }>('/parts'),
     request<{ data: Category[] }>('/categories'),
     request<{ data: Customer[] }>('/customers'),
-    request<{ data: Vehicle[] }>('/vehicles')
+    request<{ data: Vehicle[] }>('/vehicles'),
+    request<{ data: ShopSettings }>('/settings'),
+    request<{ data: Promotion[] }>('/promotions?active=true')
   ])
   parts.value = pRes.data || []
   categories.value = catRes.data || []
   customers.value = cRes.data || []
   vehicles.value = vRes.data || []
+  if (sRes.data) shopSettings.value = sRes.data
+  activePromotions.value = prRes.data || []
   if (!selectedCustomerId.value && customers.value.length) {
     selectedCustomerId.value = customers.value[0]?.id ?? null
   }
@@ -449,10 +487,40 @@ onMounted(loadData)
         </div>
 
         <!-- Fixed Bottom Summary & Trigger Payment Modal -->
-        <div class="px-3.5 py-3 border-t border-default bg-elevated/40 space-y-2.5 shrink-0 text-xs">
-          <div class="flex items-center justify-between gap-2">
+        <div class="px-3.5 py-3 border-t border-default bg-elevated/40 space-y-2 shrink-0 text-xs">
+          <!-- Promotion Picker -->
+          <div v-if="activePromotions.length" class="flex items-center justify-between gap-2">
+            <span class="text-muted shrink-0">ໂປຣໂມຊັ່ນ</span>
+            <select
+              v-model="selectedPromotionId"
+              class="select select-bordered select-xs flex-1 max-w-44"
+            >
+              <option :value="null">
+                ບໍ່ໃຊ້ໂປຣໂມຊັ່ນ
+              </option>
+              <option
+                v-for="promo in activePromotions"
+                :key="promo.id"
+                :value="promo.id"
+              >
+                {{ promo.code }} ({{ promo.type === 'percent' ? `${promo.value}%` : formatLAK(promo.value) }})
+              </option>
+            </select>
+          </div>
+
+          <div v-if="promotionDiscount > 0" class="flex items-center justify-between text-emerald-600 font-medium">
+            <span>ສ່ວນຫຼຸດໂປຣໂມຊັ່ນ</span>
+            <span class="tabular-nums">-{{ formatLAK(promotionDiscount) }}</span>
+          </div>
+
+          <div v-if="shopSettings.discount_enabled" class="flex items-center justify-between gap-2">
             <span class="text-muted">ສ່ວນຫຼຸດທ້າຍບິນ (₭)</span>
             <UInput v-model.number="billDiscount" type="number" min="0" size="xs" class="w-28" />
+          </div>
+
+          <div v-if="shopSettings.vat_enabled" class="flex items-center justify-between text-blue-600 font-medium">
+            <span>VAT ({{ shopSettings.vat_rate }}%)</span>
+            <span class="tabular-nums">+{{ formatLAK(vatAmountLAK) }}</span>
           </div>
 
           <div class="space-y-1 pt-1 border-t border-default">

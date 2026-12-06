@@ -67,6 +67,27 @@ export interface SaleItem {
   subtotal: number
 }
 
+export interface ShopSettings {
+  vat_enabled: boolean
+  vat_rate: number
+  discount_enabled: boolean
+  max_discount_pct: number
+  updated_at?: string
+}
+
+export interface Promotion {
+  id: number
+  code: string
+  name: string
+  type: 'percent' | 'fixed'
+  value: number
+  min_order_amount: number
+  start_date: string
+  end_date: string
+  is_active: boolean
+  created_at: string
+}
+
 export interface Sale {
   id: number
   invoice_no: string
@@ -76,6 +97,11 @@ export interface Sale {
   user?: User
   subtotal: number
   discount: number
+  promotion_id?: number | null
+  promotion_name?: string
+  promotion_discount?: number
+  vat_rate?: number
+  vat_amount?: number
   total_amount: number
   total_lak?: number
   total_thb?: number
