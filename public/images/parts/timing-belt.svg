@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f1f5f9"/>
+  <ellipse cx="200" cy="325" rx="120" ry="14" fill="#cbd5e1"/>
+  <!-- Belt loop -->
+  <path d="M125 115 L275 115 A75 75 0 0 1 275 265 L125 265 A75 75 0 0 1 125 115 Z" fill="none" stroke="#1e293b" stroke-width="34"/>
+  <path d="M125 115 L275 115 A75 75 0 0 1 275 265 L125 265 A75 75 0 0 1 125 115 Z" fill="none" stroke="#475569" stroke-width="10" stroke-dasharray="10 8"/>
+  <!-- Pulleys -->
+  <circle cx="130" cy="190" r="42" fill="#94a3b8" stroke="#334155" stroke-width="6"/>
+  <circle cx="130" cy="190" r="14" fill="#1e293b"/>
+  <circle cx="270" cy="190" r="42" fill="#94a3b8" stroke="#334155" stroke-width="6"/>
+  <circle cx="270" cy="190" r="14" fill="#1e293b"/>
+  <text x="200" y="305" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#334155" text-anchor="middle">TIMING / V-BELT KIT</text>
+</svg>

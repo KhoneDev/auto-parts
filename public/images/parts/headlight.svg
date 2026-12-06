@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f1f5f9"/>
+  <ellipse cx="200" cy="310" rx="125" ry="14" fill="#cbd5e1"/>
+  <!-- Headlight housing -->
+  <path d="M80 180 Q95 110 215 110 L315 130 Q335 138 330 185 L310 260 Q300 285 260 285 L110 275 Q75 270 80 180 Z" fill="#1e293b"/>
+  <path d="M96 184 Q108 126 212 126 L300 144 Q314 150 310 185 L294 248 Q286 268 255 268 L120 260 Q92 256 96 184 Z" fill="#e2e8f0"/>
+  <!-- Projector lens -->
+  <circle cx="170" cy="196" r="42" fill="#334155"/>
+  <circle cx="170" cy="196" r="28" fill="#38bdf8" opacity="0.85"/>
+  <circle cx="162" cy="188" r="9" fill="#ffffff" opacity="0.8"/>
+  <!-- Secondary reflector -->
+  <circle cx="256" cy="202" r="28" fill="#94a3b8"/>
+  <circle cx="256" cy="202" r="16" fill="#fef08a"/>
+  <!-- DRL strip -->
+  <path d="M106 244 L276 254" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+</svg>

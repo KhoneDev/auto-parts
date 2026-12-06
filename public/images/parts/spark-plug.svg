@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f1f5f9"/>
+  <ellipse cx="200" cy="340" rx="75" ry="12" fill="#cbd5e1"/>
+  <!-- Ceramic insulator -->
+  <rect x="178" y="65" width="44" height="105" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="188" y="45" width="24" height="24" rx="4" fill="#94a3b8"/>
+  <line x1="178" y1="90" x2="222" y2="90" stroke="#e2e8f0" stroke-width="4"/>
+  <line x1="178" y1="108" x2="222" y2="108" stroke="#e2e8f0" stroke-width="4"/>
+  <text x="200" y="148" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle">NGK</text>
+  <!-- Hex nut -->
+  <rect x="164" y="170" width="72" height="36" rx="6" fill="#64748b"/>
+  <rect x="172" y="206" width="56" height="14" fill="#475569"/>
+  <!-- Threaded body -->
+  <rect x="176" y="220" width="48" height="72" rx="4" fill="#94a3b8"/>
+  <line x1="176" y1="234" x2="224" y2="234" stroke="#64748b" stroke-width="3"/>
+  <line x1="176" y1="248" x2="224" y2="248" stroke="#64748b" stroke-width="3"/>
+  <line x1="176" y1="262" x2="224" y2="262" stroke="#64748b" stroke-width="3"/>
+  <line x1="176" y1="276" x2="224" y2="276" stroke="#64748b" stroke-width="3"/>
+  <!-- Electrode -->
+  <path d="M194 292 L194 316 L212 316 L212 308 L202 308 L202 292 Z" fill="#334155"/>
+  <rect x="197" y="292" width="6" height="12" fill="#f59e0b"/>
+</svg>

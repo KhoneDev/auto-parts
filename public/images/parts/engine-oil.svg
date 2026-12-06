@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f6f8"/>
+      <stop offset="100%" stop-color="#e5e9ef"/>
+    </linearGradient>
+    <linearGradient id="jug" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00c16a"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <ellipse cx="200" cy="348" rx="95" ry="14" fill="#cbd5e1"/>
+  <!-- Cap -->
+  <rect x="132" y="64" width="44" height="24" rx="5" fill="#dc2626"/>
+  <rect x="138" y="88" width="32" height="14" fill="#334155"/>
+  <!-- Jug Body -->
+  <path d="M115 112 Q115 98 130 98 L245 98 Q285 98 292 138 L296 318 Q296 336 278 336 L122 336 Q104 336 104 318 L108 132 Q109 112 115 112 Z" fill="url(#jug)"/>
+  <!-- Handle cutout -->
+  <path d="M238 122 L264 122 Q274 122 275 138 L277 195 Q277 208 265 208 L242 208 Q232 208 232 195 L232 134 Q232 122 238 122 Z" fill="#e8ecf1"/>
+  <!-- Label -->
+  <rect x="122" y="156" width="102" height="142" rx="10" fill="#ffffff"/>
+  <rect x="122" y="156" width="102" height="36" rx="10" fill="url(#accent)"/>
+  <rect x="122" y="182" width="102" height="10" fill="url(#accent)"/>
+  <text x="173" y="179" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">DIESEL</text>
+  <text x="173" y="226" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle">10W-30</text>
+  <text x="173" y="250" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#64748b" text-anchor="middle">MOTOR OIL</text>
+  <rect x="140" y="266" width="66" height="20" rx="10" fill="#fef3c7"/>
+  <text x="173" y="280" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">6L + 1L</text>
+</svg>
