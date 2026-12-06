@@ -71,6 +71,52 @@ const form = reactive({
   vehicle_ids: [] as number[]
 })
 
+const compressImageToWebP = (file: File, maxSize = 800, quality = 0.78): Promise<File> => {
+  return new Promise((resolve) => {
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+      resolve(file)
+      return
+    }
+    const img = new Image()
+    const objectUrl = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl)
+      let { width, height } = img
+      if (width > maxSize || height > maxSize) {
+        if (width >= height) {
+          height = Math.round((height * maxSize) / width)
+          width = maxSize
+        } else {
+          width = Math.round((width * maxSize) / height)
+          height = maxSize
+        }
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(file)
+        return
+      }
+      ctx.drawImage(img, 0, 0, width, height)
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          resolve(file)
+          return
+        }
+        const webpName = file.name.replace(/\.[^.]+$/, '') + '.webp'
+        resolve(new File([blob], webpName, { type: 'image/webp' }))
+      }, 'image/webp', quality)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl)
+      resolve(file)
+    }
+    img.src = objectUrl
+  })
+}
+
 const onImageSelected = async (event: Event) => {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -78,14 +124,15 @@ const onImageSelected = async (event: Event) => {
 
   uploadingImage.value = true
   try {
+    const compressed = await compressImageToWebP(file)
     const fd = new FormData()
-    fd.append('file', file)
+    fd.append('file', compressed)
     const res = await request<{ url: string }>('/upload', {
       method: 'POST',
       body: fd
     })
     form.image_url = res.url
-    toast.add({ title: 'ອັບໂຫຼດຮູບອາໄຫຼ່ສຳເລັດ', color: 'success' })
+    toast.add({ title: 'ອັບໂຫຼດຮູບອາໄຫຼ່ (WebP URL) ສຳເລັດ', color: 'success' })
   } catch (err: unknown) {
     const msg = (err as { data?: { error?: string } })?.data?.error || 'ອັບໂຫຼດຮູບບໍ່ສຳເລັດ'
     toast.add({ title: msg, color: 'error' })

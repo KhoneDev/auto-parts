@@ -17,8 +17,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     jwtSecret: '',
-    supabaseUrl: process.env.NUXT_SUPABASE_URL || process.env.SUPABASE_URL || '',
-    supabaseKey: process.env.NUXT_SUPABASE_KEY || process.env.SUPABASE_KEY || '',
+    supabaseUrl: '',
+    supabaseKey: '',
     public: {
       apiBase: '/api/v1'
     }

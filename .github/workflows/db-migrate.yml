@@ -1,0 +1,51 @@
+name: Auto Flyway DB Migrate (Supabase)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'server/db/migrations/**'
+      - 'flyway.conf'
+      - '.github/workflows/db-migrate.yml'
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    name: Run Flyway Migrations on Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Flyway secrets
+        id: check_secrets
+        env:
+          FLYWAY_URL: ${{ secrets.FLYWAY_URL }}
+          FLYWAY_USER: ${{ secrets.FLYWAY_USER }}
+          FLYWAY_PASSWORD: ${{ secrets.FLYWAY_PASSWORD }}
+        run: |
+          if [ -z "$FLYWAY_URL" ] || [ -z "$FLYWAY_USER" ] || [ -z "$FLYWAY_PASSWORD" ]; then
+            echo "⚠️ Skipping Flyway migrate: please add FLYWAY_URL, FLYWAY_USER, FLYWAY_PASSWORD in GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            echo "configured=false" >> $GITHUB_OUTPUT
+          else
+            echo "configured=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run Flyway Migrate
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          FLYWAY_URL: ${{ secrets.FLYWAY_URL }}
+          FLYWAY_USER: ${{ secrets.FLYWAY_USER }}
+          FLYWAY_PASSWORD: ${{ secrets.FLYWAY_PASSWORD }}
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/server/db/migrations:/flyway/sql" \
+            -v "${{ github.workspace }}/flyway.conf:/flyway/conf/flyway.conf" \
+            -e FLYWAY_URL="$FLYWAY_URL" \
+            -e FLYWAY_USER="$FLYWAY_USER" \
+            -e FLYWAY_PASSWORD="$FLYWAY_PASSWORD" \
+            flyway/flyway:11 \
+            -locations=filesystem:/flyway/sql \
+            -baselineOnMigrate=true \
+            migrate
