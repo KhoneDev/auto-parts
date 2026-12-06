@@ -4,7 +4,6 @@ definePageMeta({
 })
 
 const { login } = useAuth()
-const config = useRuntimeConfig()
 const toast = useToast()
 
 const form = reactive({
@@ -28,8 +27,7 @@ const fillDemo = (acc: { username: string, password: string }) => {
 
 const checkApiHealth = async () => {
   try {
-    const base = String(config.public.apiBase).replace(/\/api\/v1\/?$/, '')
-    await $fetch(`${base}/health`, { timeout: 2500 })
+    await $fetch('/api/health', { timeout: 2500 })
     apiOnline.value = true
   } catch {
     apiOnline.value = false
@@ -45,7 +43,7 @@ const onSubmit = async () => {
   } catch (err: unknown) {
     const e = err as { data?: { error?: string }, statusCode?: number }
     const msg = e?.data?.error
-      || (e?.statusCode ? 'ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ' : 'ບໍ່ສາມາດເຊື່ອມຕໍ່ Backend API (:4000) ໄດ້')
+      || (e?.statusCode ? 'ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ' : 'ບໍ່ສາມາດເຊື່ອມຕໍ່ເຊີເວີໄດ້')
     toast.add({ title: msg, color: 'error' })
   } finally {
     loading.value = false
@@ -143,7 +141,7 @@ onMounted(checkApiHealth)
             class="size-2 rounded-full"
             :class="apiOnline === true ? 'bg-emerald-500' : apiOnline === false ? 'bg-rose-500' : 'bg-amber-400'"
           />
-          <span>{{ apiOnline === true ? 'ເຊື່ອມຕໍ່ເຊີເວີແລ້ວ' : apiOnline === false ? 'ເຊີເວີປິດຢູ່ (:4000)' : 'ກຳລັງກວດສອບ...' }}</span>
+          <span>{{ apiOnline === true ? 'ເຊື່ອມຕໍ່ເຊີເວີແລ້ວ' : apiOnline === false ? 'ເຊີເວີຂັດຂ້ອງ' : 'ກຳລັງກວດສອບ...' }}</span>
         </div>
       </div>
 

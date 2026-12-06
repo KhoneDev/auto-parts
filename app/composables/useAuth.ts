@@ -1,3 +1,4 @@
+import axios, { type AxiosError } from 'axios'
 import type { User } from '~/types'
 
 export function useAuth() {
@@ -8,16 +9,24 @@ export function useAuth() {
   const user = useState<User | null>('autoparts_user', () => null)
 
   const config = useRuntimeConfig()
-  const apiBase = config.public.apiBase
+  const apiBase = String(config.public.apiBase || '/api/v1')
 
   const login = async (username: string, password: string) => {
-    const res = await $fetch<{ token: string, user: User }>(`${apiBase}/auth/login`, {
-      method: 'POST',
-      body: { username, password }
-    })
-    token.value = res.token
-    user.value = res.user
-    return res.user
+    try {
+      const { data } = await axios.post<{ token: string, user: User }>(`${apiBase}/auth/login`, {
+        username,
+        password
+      })
+      token.value = data.token
+      user.value = data.user
+      return data.user
+    } catch (err) {
+      const e = err as AxiosError<{ error?: string }>
+      throw Object.assign(e, {
+        statusCode: e.response?.status,
+        data: e.response?.data || { error: e.message }
+      })
+    }
   }
 
   const fetchMe = async () => {
@@ -26,11 +35,11 @@ export function useAuth() {
       return null
     }
     try {
-      const res = await $fetch<{ user: User }>(`${apiBase}/auth/me`, {
+      const { data } = await axios.get<{ user: User }>(`${apiBase}/auth/me`, {
         headers: { Authorization: `Bearer ${token.value}` }
       })
-      user.value = res.user
-      return res.user
+      user.value = data.user
+      return data.user
     } catch {
       token.value = null
       user.value = null

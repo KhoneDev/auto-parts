@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { user, logout, isAdmin, canManageStock, canSell } = useAuth()
+import { NAV_GROUPS, ROLE_LABELS } from '~/constants/navigation'
+
+const { user, logout } = useAuth()
 const route = useRoute()
 const mobileOpen = ref(false)
 const collapsed = ref(false)
@@ -11,54 +13,19 @@ const confirmLogout = async () => {
 }
 
 const navGroups = computed(() => {
-  const groups = [
-    {
-      label: 'ໜ້າຫຼັກ & ການຂາຍ',
-      items: [
-        { label: 'ພາບລວມ', to: '/', icon: 'i-lucide-layout-dashboard', show: true },
-        { label: 'ຂາຍໜ້າຮ້ານ', to: '/pos', icon: 'i-lucide-shopping-cart', show: canSell.value },
-        { label: 'ປະຫວັດການຂາຍ', to: '/sales', icon: 'i-lucide-receipt', show: canSell.value },
-        { label: 'ປະຫວັດການຍົກເລີກ', to: '/sales/cancelled', icon: 'i-lucide-ban', show: canSell.value }
-      ]
-    },
-    {
-      label: 'ຄັງສິນຄ້າ',
-      items: [
-        { label: 'ລາຍການອາໄຫຼ່', to: '/parts', icon: 'i-lucide-wrench', show: true },
-        { label: 'ຊື້ເຂົ້າຮ້ານ', to: '/purchases', icon: 'i-lucide-package-plus', show: canManageStock.value },
-        { label: 'ເຄື່ອນໄຫວສະຕັອກ', to: '/stock', icon: 'i-lucide-arrow-left-right', show: canManageStock.value },
-        { label: 'ໝວດໝູ່ & ຫົວໜ່ວຍ', to: '/master', icon: 'i-lucide-tags', show: canManageStock.value }
-      ]
-    },
-    {
-      label: 'ຂໍ້ມູນພື້ນຖານ',
-      items: [
-        { label: 'ລູກຄ້າ', to: '/customers', icon: 'i-lucide-users', show: true },
-        { label: 'ຜູ້ສະໜອງ', to: '/suppliers', icon: 'i-lucide-truck', show: canManageStock.value },
-        { label: 'ລຸ້ນລົດ', to: '/vehicles', icon: 'i-lucide-car', show: canManageStock.value }
-      ]
-    },
-    {
-      label: 'ບັນຊີ & ລະບົບ',
-      items: [
-        { label: 'ລາຍງານກຳໄລ-ສະຕັອກ', to: '/reports', icon: 'i-lucide-bar-chart-3', show: isAdmin.value },
-        { label: 'ພະນັກງານ & ສິດທິ', to: '/users', icon: 'i-lucide-shield-check', show: isAdmin.value }
-      ]
-    }
-  ]
-
-  return groups
-    .map(g => ({ ...g, items: g.items.filter(i => i.show) }))
+  const role = user.value?.role
+  return NAV_GROUPS
+    .map(g => ({
+      ...g,
+      items: g.items.filter(i => !i.roles || (role && i.roles.includes(role)))
+    }))
     .filter(g => g.items.length > 0)
 })
 
 const flatNavItems = computed(() => navGroups.value.flatMap(g => g.items))
 
 const roleLabel = computed(() => {
-  if (user.value?.role === 'admin') return 'ເຈົ້າຂອງຮ້ານ'
-  if (user.value?.role === 'cashier') return 'ພະນັກງານຂາຍ'
-  if (user.value?.role === 'stock') return 'ພະນັກງານຄັງ'
-  return ''
+  return user.value?.role ? ROLE_LABELS[user.value.role] : ''
 })
 </script>
 

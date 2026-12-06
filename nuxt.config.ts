@@ -5,6 +5,10 @@ export default defineNuxtConfig({
     '@nuxt/ui'
   ],
 
+  components: [
+    { path: '~/components', pathPrefix: false }
+  ],
+
   devtools: {
     enabled: true
   },
@@ -12,8 +16,11 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
+    jwtSecret: '',
+    supabaseUrl: process.env.NUXT_SUPABASE_URL || process.env.SUPABASE_URL || '',
+    supabaseKey: process.env.NUXT_SUPABASE_KEY || process.env.SUPABASE_KEY || '',
     public: {
-      apiBase: 'http://localhost:4000/api/v1'
+      apiBase: '/api/v1'
     }
   },
 
@@ -30,7 +37,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
-    preset: 'cloudflare_module'
+    preset: 'cloudflare_module',
+    devStorage: {
+      data: {
+        driver: 'fs',
+        base: './.data/db'
+      }
+    }
   },
 
   eslint: {

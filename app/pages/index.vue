@@ -1,27 +1,15 @@
 <script setup lang="ts">
-import type { DashboardSummary } from '~/types'
-
-const { request } = useApi()
 const { formatLAK, formatDateTime } = useCurrency()
 const { isAdmin } = useAuth()
 
 const period = ref<'day' | 'month' | 'year'>('day')
-const loading = ref(true)
-const summary = ref<DashboardSummary | null>(null)
 const hoveredIndex = ref<number | null>(null)
 
-const loadSummary = async () => {
-  loading.value = true
-  try {
-    summary.value = await request<DashboardSummary>(`/dashboard/summary?period=${period.value}`)
-  } finally {
-    loading.value = false
-  }
-}
+const { data: summaryData, isPending: loading } = useDashboardQuery(period)
+const summary = computed(() => summaryData.value ?? null)
 
-const setPeriod = async (p: 'day' | 'month' | 'year') => {
+const setPeriod = (p: 'day' | 'month' | 'year') => {
   period.value = p
-  await loadSummary()
 }
 
 const chartSeries = computed(() => summary.value?.chart_series || [])
@@ -56,7 +44,6 @@ const periodTitle = computed(() => {
   return 'ຍອດຂາຍ ແລະ ກຳໄລ ລາຍວັນ (7 ວັນລ່າສຸດ)'
 })
 
-onMounted(loadSummary)
 </script>
 
 <template>
